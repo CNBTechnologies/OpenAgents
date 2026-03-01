@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openclaw-control-panel
+  namespace: openclaw-enterprise
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: openclaw-control-panel
+  template:
+    metadata:
+      labels:
+        app: openclaw-control-panel
+    spec:
+      containers:
+        - name: app
+          image: openclaw-control-panel:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: openclaw-config
+            - secretRef:
+                name: openclaw-secrets
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
