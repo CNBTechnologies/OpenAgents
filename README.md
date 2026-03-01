@@ -21,6 +21,8 @@
 │   └── tests
 ├── frontend
 │   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
 │   └── src
 ├── deploy
 │   ├── k8s
@@ -43,6 +45,21 @@ make run
 ```
 
 Open `http://localhost:8080`.
+
+## Frontend (React)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+For production static assets:
+
+```bash
+cd frontend
+npm run build
+```
 
 ## Mode Switching
 

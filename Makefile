@@ -17,3 +17,9 @@ docker-build:
 
 docker-up:
 	docker compose up -d --build
+
+frontend-dev:
+	cd frontend && npm run dev
+
+frontend-build:
+	cd frontend && npm run build

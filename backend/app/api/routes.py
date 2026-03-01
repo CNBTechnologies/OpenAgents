@@ -2,7 +2,7 @@ import asyncio
 import json
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Header, WebSocket
+from fastapi import APIRouter, Depends, Header, HTTPException, WebSocket
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -46,17 +46,18 @@ def health(settings: Settings = Depends(settings_dep)) -> dict:
 def auth_bootstrap(db: Session = Depends(get_db), settings: Settings = Depends(settings_dep)) -> dict:
     existing = db.scalars(select(User).where(User.username == "admin")).first()
     if not existing:
-        user = User(username="admin", password_hash=hash_password("admin12345"), role="admin", is_active=True)
+        bootstrap_secret = settings.jwt_secret.get_secret_value()[:24]
+        user = User(username="admin", password_hash=hash_password(bootstrap_secret), role="admin", is_active=True)
         db.add(user)
         db.commit()
-    return {"status": "ready", "mode": settings.mode}
+    return {"status": "ready", "mode": settings.mode, "bootstrap_user": "admin"}
 
 
 @router.post("/auth/login")
 def login(payload: LoginRequest, db: Session = Depends(get_db), settings: Settings = Depends(settings_dep)) -> dict:
     user = db.scalars(select(User).where(User.username == payload.username)).first()
     if not user or not verify_password(payload.password, user.password_hash):
-        return {"error": "invalid credentials"}
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     token = create_access_token(subject=user.username, role=user.role, settings=settings)
     return {"access_token": token, "token_type": "bearer", "role": user.role}
 
