@@ -49,16 +49,14 @@ Open `http://localhost:8080`.
 ## Frontend (React)
 
 ```bash
-cd frontend
-npm install
-npm run dev
+make frontend-install
+make frontend-dev
 ```
 
-For production static assets:
+For production assets:
 
 ```bash
-cd frontend
-npm run build
+make frontend-build
 ```
 
 ## Mode Switching
@@ -70,9 +68,31 @@ Set `MODE` in `.env`:
 
 Behavior is controlled by `backend/app/core/config.py` with automatic adapter switching.
 
+## Auth Bootstrap
+
+Use bootstrap endpoint once:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/bootstrap
+```
+
+Default bootstrap credentials are configured by:
+- `BOOTSTRAP_ADMIN_USERNAME`
+- `BOOTSTRAP_ADMIN_PASSWORD`
+
+Then login:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"admin12345"}'
+```
+
 ## API Surface
 
 - `GET /api/health`
+- `POST /api/auth/bootstrap`
+- `POST /api/auth/login`
 - `GET /api/diagnostics`
 - `GET /api/agents`
 - `POST /api/agents`
@@ -91,12 +111,12 @@ Behavior is controlled by `backend/app/core/config.py` with automatic adapter sw
 - YAML strict validation
 - filesystem scope guard
 - mode-aware rate limiting in enterprise mode
-- role hierarchy enforcement via request headers
-- optional tenant scoping via `X-Tenant-Id`
+- role hierarchy enforcement via token principal
+- optional tenant scoping via principal tenant id
 
 ## DevOps Assets
 
-- Multi-stage Dockerfile
+- Multi-stage Dockerfile (Node build + Python runtime)
 - Compose stack for VPS and integration testing
 - Kubernetes enterprise manifests
 - GitHub Actions CI

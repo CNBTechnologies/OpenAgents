@@ -44,13 +44,17 @@ def health(settings: Settings = Depends(settings_dep)) -> dict:
 
 @router.post("/auth/bootstrap")
 def auth_bootstrap(db: Session = Depends(get_db), settings: Settings = Depends(settings_dep)) -> dict:
-    existing = db.scalars(select(User).where(User.username == "admin")).first()
+    existing = db.scalars(select(User).where(User.username == settings.bootstrap_admin_username)).first()
     if not existing:
-        bootstrap_secret = settings.jwt_secret.get_secret_value()[:24]
-        user = User(username="admin", password_hash=hash_password(bootstrap_secret), role="admin", is_active=True)
+        user = User(
+            username=settings.bootstrap_admin_username,
+            password_hash=hash_password(settings.bootstrap_admin_password.get_secret_value()),
+            role="admin",
+            is_active=True,
+        )
         db.add(user)
         db.commit()
-    return {"status": "ready", "mode": settings.mode, "bootstrap_user": "admin"}
+    return {"status": "ready", "mode": settings.mode, "bootstrap_user": settings.bootstrap_admin_username}
 
 
 @router.post("/auth/login")

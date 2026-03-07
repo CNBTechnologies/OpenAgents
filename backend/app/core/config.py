@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_exp_minutes: int = 120
 
+    bootstrap_admin_username: str = "admin"
+    bootstrap_admin_password: SecretStr = Field(default="admin12345", min_length=8)
+
     allowed_command_prefixes: list[str] = ["python", "pip", "openclaw", "bash"]
     openclaw_root: str = "./runtime/openclaw"
     backup_root: str = "./runtime/backups"

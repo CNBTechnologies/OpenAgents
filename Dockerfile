@@ -1,12 +1,14 @@
-FROM python:3.12-slim AS builder
-WORKDIR /app
-COPY backend/pyproject.toml /app/backend/pyproject.toml
-RUN pip install --upgrade pip && pip install build
+FROM node:20-alpine AS frontend_builder
+WORKDIR /app/frontend
+COPY frontend/package.json /app/frontend/package.json
+RUN npm install
+COPY frontend /app/frontend
+RUN npm run build
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
 COPY backend /app/backend
-COPY frontend /app/frontend
+COPY --from=frontend_builder /app/frontend/dist /app/frontend/dist
 COPY .env.example /app/.env.example
 RUN pip install --upgrade pip && pip install ./backend
 ENV PYTHONPATH=/app/backend

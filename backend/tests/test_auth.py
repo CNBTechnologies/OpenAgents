@@ -12,7 +12,7 @@ def test_bootstrap_and_login_flow() -> None:
         assert bad.status_code == 401
 
         # bootstrap password derives from default JWT secret in test env
-        ok = client.post('/api/auth/login', json={'username': 'admin', 'password': 'change-me-in-prod'})
+        ok = client.post('/api/auth/login', json={'username': 'admin', 'password': 'admin12345'})
         assert ok.status_code == 200
         payload = ok.json()
         assert payload['token_type'] == 'bearer'
